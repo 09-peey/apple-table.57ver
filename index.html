@@ -112,7 +112,8 @@
   #devSay .qi.back .qb::before,#devSay .qi.back .qb::after{display:none}
   /* 질문 말풍선 */
   #qa{position:absolute;left:700px;top:130px;width:1180px;height:850px;padding:20px 0 40px 20px;overflow-x:hidden;overflow-y:auto;touch-action:none;overscroll-behavior:contain;scrollbar-width:none;padding-bottom:40px;box-sizing:border-box}
-  #qa::-webkit-scrollbar{display:none}
+  #qa{scrollbar-width:thin;scrollbar-color:var(--line) transparent}#qa::-webkit-scrollbar{width:10px}#qa::-webkit-scrollbar-thumb{background:var(--line);border-radius:5px}
+  #win.dev #paper img{pointer-events:auto}
   #qa,#qa *{touch-action:none}
   /* 손으로 누르거나 꾹 눌러도 파랗게 선택·강조 안 되게 */
   *{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
