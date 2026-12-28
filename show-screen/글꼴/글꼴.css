@@ -1,0 +1,20 @@
+/* 피그마에 쓴 글꼴 (인터넷 없어도 되게 로컬로) */
+@import url('oxanium/300.css');
+@import url('oxanium/400.css');
+@import url('oxanium/700.css');
+@import url('otomanopee-one/400.css');
+@import url('pixelify-sans/400.css');
+@import url('palanquin-dark/400.css');
+@import url('gotu/400.css');
+@import url('gowun-dodum/400.css');
+@import url('instrument-sans/700.css');
+@import url('open-sans/wdth.css');
+/* 겨울 시계: Stick No Bills (Post No Bills Jaffna의 새 이름) — 유피가 구해 줌, OFL */
+@font-face{font-family:'Stick No Bills';font-weight:800;font-style:normal;src:url('stick-no-bills/StickNoBills-ExtraBold.ttf') format('truetype');}
+/* 겨울 시계 원본: Post No Bills Jaffna ExtraBold — 유피가 구해 줌, OFL (디자인과 98.6% 일치) */
+@font-face{font-family:'PNB Jaffna Bundled';font-weight:800;font-style:normal;src:url('post-no-bills-jaffna/PostNoBillsJaffna-ExtraBold.ttf') format('truetype');}
+/* 도트 테마 한글: 갈무리11 (quiple, OFL) — Pixelify Sans에 한글이 없어서 한글만 이걸로 */
+@font-face{font-family:'Galmuri11';font-weight:400;font-style:normal;src:url('galmuri/Galmuri11.woff2') format('woff2');}
+@font-face{font-family:'Galmuri11';font-weight:700;font-style:normal;src:url('galmuri/Galmuri11-Bold.woff2') format('woff2');}
+/* 도트 테마 글씨용 Pixelify: 갈무리 한글과 키가 맞게 140%로 키운 같은 글꼴 (잠금화면 시계는 원래 Pixelify Sans 그대로) */
+@font-face{font-family:'Pixelify Dot';font-weight:400;font-style:normal;size-adjust:140%;src:url('pixelify-sans/files/pixelify-sans-latin-400-normal.woff2') format('woff2');}

@@ -1,0 +1,4 @@
+쓰다듬는 손 프레임 10장: pet-pet-gif (https://github.com/aDu/pet-pet-gif), 라이선스 ISC (package.json 기준).
+원본 img/pet0.gif ~ pet9.gif 를 PNG로 바꿔 둠. 한 장 20ms.
+눌린 고양이 크기 (프레임 i, j = i<5 ? i : 10-i):
+  너비 0.8 + j*0.02, 높이 0.8 - j*0.05, x (1-너비)/2 + 0.1, y (1-높이) - 0.08  (전체 칸 크기 기준 비율)

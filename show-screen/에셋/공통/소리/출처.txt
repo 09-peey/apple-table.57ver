@@ -1,0 +1,3 @@
+pat.ogg, pat1.ogg, pat2.ogg: LopyMine의 마인크래프트 PatPat 모드 기본 사운드 (https://github.com/LopyMine/PatPat, src/main/resources/assets/patpat/sounds).
+라이선스 LGPL-3.0-only. 원문은 같은 폴더 LICENSE-PatPat-LGPL-3.0.txt. 파일은 바꾸지 않고 그대로 넣음.
+- 쿠궁.wav: Claude가 직접 만든 바인 붐 비슷한 소리 (저작권 없음).

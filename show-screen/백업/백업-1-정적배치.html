@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PLAYGROUND.exe</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+  html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+  #stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden}
+  .layer{position:absolute;inset:0}
+  .abs{position:absolute;display:block}
+  img{-webkit-user-drag:none;pointer-events:none}
+  /* 기본 테마: 피그마 디자인 값 그대로 */
+  #lock .clock{left:0;width:1920px;text-align:center;top:183px;font-size:240px;line-height:1;color:#86124A;letter-spacing:4px}
+  #lock .date{left:0;width:1920px;text-align:center;top:420px;font-size:44px;line-height:1.2;color:#86124A}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="lock" class="layer">
+    <img class="abs" id="lockBg" src="에셋/기본/잠금-배경.svg" style="left:0;top:0;width:1920px;height:1080px">
+    <img class="abs" id="basket" src="에셋/기본/바구니.svg" style="left:68px;top:46px;width:154px;height:121px">
+    <div class="abs clock" id="clock">09:04</div>
+    <div class="abs date" id="date">12월 24일 목요일</div>
+    <img class="abs apple" src="에셋/기본/사과-큰.svg" style="left:1198px;top:539px;width:220px;height:252px">
+    <img class="abs apple" src="에셋/기본/사과-작은1.svg" style="left:1448px;top:188px;width:117px;height:134px">
+    <img class="abs apple" src="에셋/기본/사과-작은2.svg" style="left:328px;top:627px;width:128px;height:146px">
+    <img class="abs" id="bar" src="에셋/기본/잠금해제바.svg" style="left:638px;top:872px;width:644px;height:100px">
+    <img class="abs" id="handle" src="에셋/기본/손잡이사과.svg" style="left:650px;top:875px;width:82px;height:94px">
+  </div>
+</div>
+<script>
+// 화면 크기에 맞춰 1920×1080 무대를 꽉 차게
+function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);const st=document.getElementById('stage');
+  st.style.transform=`translate(${(innerWidth-1920*s)/2}px,${(innerHeight-1080*s)/2}px) scale(${s})`;}
+addEventListener('resize',fit);fit();
+// 시계: 실제 시간
+const DAYS=['일','월','화','수','목','금','토'];
+function tick(){const d=new Date();const p=n=>String(n).padStart(2,'0');
+  document.getElementById('clock').textContent=`${p(d.getHours())}:${p(d.getMinutes())}`;
+  document.getElementById('date').textContent=`${d.getMonth()+1}월 ${d.getDate()}일 ${DAYS[d.getDay()]}요일`;}
+tick();setInterval(tick,1000);
+</script>
+</body>
+</html>

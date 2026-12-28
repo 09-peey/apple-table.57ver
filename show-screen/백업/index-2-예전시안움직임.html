@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PLAYGROUND.exe</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+  html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+  #stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden}
+  .layer{position:absolute;inset:0}
+  .abs{position:absolute;display:block}
+  img{-webkit-user-drag:none;pointer-events:none}
+  .apl{position:absolute;left:0;top:0;will-change:transform}
+  /* 기본 테마: 피그마 디자인 값 그대로 */
+  #lock .clock{left:0;width:1920px;text-align:center;top:183px;font-size:240px;line-height:1;color:#86124A;letter-spacing:4px}
+  #lock .date{left:0;width:1920px;text-align:center;top:420px;font-size:44px;line-height:1.2;color:#86124A}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="lock" class="layer">
+    <img class="abs" id="lockBg" src="에셋/기본/잠금-배경.svg" style="left:0;top:0;width:1920px;height:1080px">
+    <img class="abs" id="basket" src="에셋/기본/바구니.svg" style="left:68px;top:46px;width:154px;height:121px;transform-origin:50% 100%;transition:transform .25s">
+    <div class="abs" id="basketHit" style="left:40px;top:20px;width:210px;height:180px;z-index:5"></div>
+    <div id="apples" class="layer" style="pointer-events:none"></div>
+    <div class="abs clock" id="clock">09:04</div>
+    <div class="abs date" id="date">12월 24일 목요일</div>
+    <img class="abs" id="bar" src="에셋/기본/잠금해제바.svg" style="left:638px;top:872px;width:644px;height:100px">
+    <img class="abs" id="handle" src="에셋/기본/손잡이사과.svg" style="left:650px;top:875px;width:82px;height:94px">
+  </div>
+</div>
+<script>
+// 화면 크기에 맞춰 1920×1080 무대를 꽉 차게
+function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);const st=document.getElementById('stage');
+  st.style.transform=`translate(${(innerWidth-1920*s)/2}px,${(innerHeight-1080*s)/2}px) scale(${s})`;}
+addEventListener('resize',fit);fit();
+// 시계: 실제 시간
+const DAYS=['일','월','화','수','목','금','토'];
+function tick(){const d=new Date();const p=n=>String(n).padStart(2,'0');
+  document.getElementById('clock').textContent=`${p(d.getHours())}:${p(d.getMinutes())}`;
+  document.getElementById('date').textContent=`${d.getMonth()+1}월 ${d.getDate()}일 ${DAYS[d.getDay()]}요일`;}
+tick();setInterval(tick,1000);
+
+// ================= 사과 움직임 =================
+// 숫자만 바꾸면 되는 설정
+const CFG={
+  SPEED:400,        // 떠다니는 기본 속도(px/초). 시연 480보다 조금 느리게
+  BACK:1.6,         // 던진 뒤 기본 속도로 돌아오는 빠르기(클수록 빨리)
+  GRAVITY:2600,     // 바구니에서 쏟아진 사과 중력
+  BOUNCE:0.45,      // 쏟아진 사과가 바닥에서 튀는 정도
+  POUR:7,           // 바구니 한 번에 쏟아지는 개수
+  MAX:10,           // 화면 사과 최대 개수(넘으면 오래된 것부터 퇴장)
+  IDLE:3,           // 평소 떠다니는 사과 수
+  CLEAR_AFTER:4.5,  // 쏟아지고 몇 초 뒤 정리 시작
+  KNOCK:1500        // 이 속도 이상으로 맞으면 화면 밖으로 퇴장
+};
+const THEME={dir:'에셋/기본/',
+  big:{src:'사과-큰.svg',w:220,h:252}, s1:{src:'사과-작은1.svg',w:117,h:134}, s2:{src:'사과-작은2.svg',w:128,h:146}};
+const W=1920,H=1080,stage=document.getElementById('stage'),layer=document.getElementById('apples');
+let apples=[],seq=0;
+function makeApple(spec,x,y,vx,vy,kind,scale=1){
+  const el=document.createElement('img');el.className='apl';el.src=THEME.dir+spec.src;
+  const w=spec.w*scale,h=spec.h*scale;el.style.width=w+'px';el.style.height=h+'px';
+  const r=(spec.w-10)/2*scale,cx=(2+(spec.w-10)/2)*scale,cy=h-(8*scale)-r;
+  el.style.transformOrigin=cx+'px '+cy+'px';layer.appendChild(el);
+  const a={el,spec,r,cx,cy,x,y,vx,vy,ang:0,spin:0,kind,m:r*r,id:seq++,born:performance.now(),grab:null,out:false};
+  apples.push(a);trim();return a;}
+function trim(){const live=apples.filter(a=>!a.out);let extra=live.length-CFG.MAX;
+  for(const a of live.sort((p,q)=>p.born-q.born)){if(extra<=0)break;if(a.grab)continue;kick(a);extra--;}}
+function kick(a){a.out=true;a.kind='out';const s=1400;const ang=Math.atan2(a.y-H/2,a.x-W/2);a.vx=Math.cos(ang)*s;a.vy=Math.sin(ang)*s-600;a.spin=(Math.random()<.5?-1:1)*9;}
+function dirv(sp){const t=(Math.random()*.5+.25)*Math.PI/2+Math.floor(Math.random()*4)*Math.PI/2;return[Math.cos(t)*sp,Math.sin(t)*sp];}
+// 디자인 위치 그대로 시작: 큰 사과 1, 작은 사과 2
+[[THEME.big,1305,678],[THEME.s1,1505,262],[THEME.s2,390,707]].forEach(([sp,x,y])=>{const[vx,vy]=dirv(CFG.SPEED);makeApple(sp,x,y,vx,vy,'idle');});
+let lastT=null;
+function frame(t){if(lastT===null)lastT=t;const dt=Math.min((t-lastT)/1000,1/30);lastT=t;
+  const now=performance.now();
+  for(const a of apples){
+    if(a.grab){a.ang+=a.spin*dt;a.spin*=Math.pow(.2,dt);continue;}
+    if(a.kind==='idle'){
+      const sp=Math.hypot(a.vx,a.vy)||1,want=CFG.SPEED,k=1-Math.exp(-CFG.BACK*dt),ns=sp+(want-sp)*k;
+      a.vx*=ns/sp;a.vy*=ns/sp;}
+    else if(a.kind==='fall'||a.kind==='out'){a.vy+=CFG.GRAVITY*dt*(a.kind==='out'?.6:1);}
+    a.x+=a.vx*dt;a.y+=a.vy*dt;a.ang+=a.spin*dt;
+    if(a.kind==='idle'&&!a.entering){a.spin*=Math.pow(.35,dt);
+      if(a.x-a.r<0){a.x=a.r;a.vx=Math.abs(a.vx)}if(a.x+a.r>W){a.x=W-a.r;a.vx=-Math.abs(a.vx)}
+      if(a.y-a.r<0){a.y=a.r;a.vy=Math.abs(a.vy)}if(a.y+a.r>H){a.y=H-a.r;a.vy=-Math.abs(a.vy)}}
+    else if(a.kind==='fall'){
+      if(a.x-a.r<0){a.x=a.r;a.vx=Math.abs(a.vx)*.6}if(a.x+a.r>W){a.x=W-a.r;a.vx=-Math.abs(a.vx)*.6}
+      if(a.y+a.r>H){a.y=H-a.r;if(Math.abs(a.vy)>120){a.vy=-Math.abs(a.vy)*CFG.BOUNCE}else a.vy=0;a.vx*=.86;a.spin=a.vx/a.r;}
+      if(a.clearAt&&now>a.clearAt){a.out=true;a.kind='out';a.vy=-1500-Math.random()*400;a.vx=(a.x<W/2?-1:1)*(500+Math.random()*400);a.spin=a.vx/a.r;}}
+  }
+  // 충돌(당구공)
+  const live=apples.filter(a=>!a.out);
+  for(let i=0;i<live.length;i++)for(let j=i+1;j<live.length;j++){const p=live[i],q=live[j];
+    const dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy),mn=p.r+q.r;if(!(d<mn&&d>0))continue;
+    const nx=dx/d,ny=dy/d,ov=mn-d,pm=p.grab?1e9:p.m,qm=q.grab?1e9:q.m,tot=pm+qm;
+    p.x-=nx*ov*qm/tot;p.y-=ny*ov*qm/tot;q.x+=nx*ov*pm/tot;q.y+=ny*ov*pm/tot;
+    const rv=(q.vx-p.vx)*nx+(q.vy-p.vy)*ny;if(rv>=0)continue;
+    const imp=-rv;const k=2*rv/tot;
+    if(!p.grab){p.vx+=k*qm*nx;p.vy+=k*qm*ny;p.spin+=(Math.random()-.5)*imp/p.r;}
+    if(!q.grab){q.vx-=k*pm*nx;q.vy-=k*pm*ny;q.spin+=(Math.random()-.5)*imp/q.r;}
+    if(imp>CFG.KNOCK&&p.kind==='idle'&&q.kind==='idle'){if(!q.grab&&q.m<=p.m*1.2)kick(q);else if(!p.grab)kick(p);}
+  }
+  // 화면 밖으로 나간 사과 정리
+  apples=apples.filter(a=>{if(a.out&&(a.y-a.r>H+200||a.y+a.r<-600||a.x+a.r<-300||a.x-a.r>W+300)){a.el.remove();return false}return true;});
+  // 평소 개수 유지: 떠다니는 사과가 모자라면 옆에서 하나 들어옴
+  const idle=apples.filter(a=>a.kind==='idle'&&!a.out).length;
+  if(idle<CFG.IDLE&&!frame.wait){frame.wait=true;setTimeout(()=>{frame.wait=false;
+    const specs=[THEME.big,THEME.s1,THEME.s2];const have=apples.filter(a=>a.kind==='idle'&&!a.out).map(a=>a.spec);
+    const sp=specs.find(s=>!have.includes(s))||THEME.s1;const left=Math.random()<.5;
+    const a=makeApple(sp,left?-sp.w:W+sp.w,200+Math.random()*500,(left?1:-1)*CFG.SPEED*.8,(Math.random()-.5)*CFG.SPEED,'idle');a.entering=true;},1200);}
+  for(const a of apples){if(a.entering&&a.x-a.r>0&&a.x+a.r<W)a.entering=false;
+    if(a.entering&&a.kind==='idle'){/* 들어오는 동안은 벽 무시 */}
+    a.el.style.transform=`translate(${a.x-a.cx}px,${a.y-a.cy}px) rotate(${a.ang}rad)`;}
+  requestAnimationFrame(frame);}
+requestAnimationFrame(frame);
+// ---- 잡기·던지기(여러 명 동시에) ----
+function toStage(e){const r=stage.getBoundingClientRect(),s=r.width/1920;return[(e.clientX-r.left)/s,(e.clientY-r.top)/s];}
+const grabs=new Map();
+stage.addEventListener('pointerdown',e=>{const[x,y]=toStage(e);
+  let best=null,bd=1e9;for(const a of apples){if(a.out||a.grab)continue;const d=Math.hypot(a.x-x,a.y-y);if(d<a.r+30&&d<bd){bd=d;best=a;}}
+  if(!best)return;e.preventDefault();stage.setPointerCapture(e.pointerId);
+  best.grab=e.pointerId;best.kind='idle';best.clearAt=null;
+  grabs.set(e.pointerId,{a:best,ox:best.x-x,oy:best.y-y,hist:[[performance.now(),x,y]]});});
+stage.addEventListener('pointermove',e=>{const g=grabs.get(e.pointerId);if(!g)return;const[x,y]=toStage(e);
+  const a=g.a,nx=x+g.ox,ny=y+g.oy;
+  // 끄는 방향으로 빙글빙글
+  const dx=nx-a.x;a.spin+=dx/a.r*1.5;
+  a.x=Math.max(a.r,Math.min(W-a.r,nx));a.y=Math.max(a.r,Math.min(H-a.r,ny));
+  g.hist.push([performance.now(),x,y]);if(g.hist.length>8)g.hist.shift();});
+function release(e){const g=grabs.get(e.pointerId);if(!g)return;grabs.delete(e.pointerId);const a=g.a;a.grab=null;
+  const h=g.hist,now=performance.now();let i=0;while(i<h.length-1&&now-h[i][0]>100)i++;
+  const[t0,x0,y0]=h[i],[t1,x1,y1]=h[h.length-1];const dt=Math.max((t1-t0)/1000,.016);
+  let vx=(x1-x0)/dt,vy=(y1-y0)/dt;const sp=Math.hypot(vx,vy),mx=3500;if(sp>mx){vx*=mx/sp;vy*=mx/sp;}
+  if(sp<60){const[a1,a2]=dirv(CFG.SPEED);vx=a1;vy=a2;}
+  a.vx=vx;a.vy=vy;}
+stage.addEventListener('pointerup',release);stage.addEventListener('pointercancel',release);
+// ---- 바구니: 누르면 기울어지며 사과 우르르 ----
+const basket=document.getElementById('basket');let pouring=false;
+document.getElementById('basketHit').addEventListener('pointerdown',e=>{e.stopPropagation();if(pouring)return;pouring=true;
+  basket.style.transform='rotate(35deg)';
+  const t0=performance.now();
+  for(let i=0;i<CFG.POUR;i++)setTimeout(()=>{const sp=Math.random()<.5?THEME.s1:THEME.s2;
+    const a=makeApple(sp,200+Math.random()*30,150,250+Math.random()*500,-200+Math.random()*250,'fall',.8+Math.random()*.35);
+    a.spin=(Math.random()-.5)*8;a.clearAt=t0+CFG.CLEAR_AFTER*1000+i*350;},i*110);
+  setTimeout(()=>{basket.style.transform='';pouring=false;},CFG.POUR*110+500);});
+
+</script>
+</body>
+</html>
