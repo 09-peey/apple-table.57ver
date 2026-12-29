@@ -173,6 +173,14 @@
   #setClock{position:absolute;right:72px;top:46px;font-size:40px;font-family:'Gowun Dodum',sans-serif}
   .setRow{position:absolute;left:60px;width:520px;height:100px;cursor:pointer;border-radius:46px}
   .setRow:active{background:rgba(0,0,0,.05)}
+  /* 휴대폰 정보 누르면: 구버전 목록 (유피 12/28 합의, 갤럭시처럼 아무것도 안 누르면 요약 카드) */
+  #setInfo{display:none;position:absolute;left:660px;top:156px;width:1200px;height:729px;box-sizing:border-box;padding:40px 56px;border-radius:44px;background:var(--sCard);color:var(--sVal)}
+  #setInfo.on{display:block}
+  #setInfo h2{margin:0 0 10px;font-weight:normal;font-size:50px;color:var(--sTitle)}
+  .siRow{display:flex;justify-content:space-between;align-items:center;height:96px;border-bottom:2px solid var(--sLine);font-size:36px}
+  .siRow b{font-weight:normal;color:var(--sLab)}
+  .siRow.build{cursor:pointer}
+  #win.dot #setInfo{border-radius:0;border:4px solid var(--sVal)}
   /* 아래 □ ○ ‹ */
   #winNav{position:absolute;left:0;top:985px;width:100%;height:95px;background:var(--band)}
   #win.set #winNav{background:none}
@@ -375,7 +383,7 @@
         <div id="rptDone"><svg id="rptLamp" viewBox="0 0 130 110"><g class="ray" stroke="#E8323A" stroke-width="6" stroke-linecap="round"><path d="M65 4v16M24 16l10 12M106 16L96 28M8 46h14M108 46h14"/></g><path d="M37 80V58a28 28 0 0 1 56 0v22z" fill="#E8323A"/><path d="M50 52a14 14 0 0 1 14-12" stroke="#FFD6D8" stroke-width="6" fill="none" stroke-linecap="round"/><rect x="26" y="80" width="78" height="14" rx="4" fill="#8E8E96"/></svg><div id="rptAa">으아악</div><div id="rptBox"><video id="rptV0" muted playsinline loop preload="auto"><source src="에셋/공통/오류제보/도마뱀-비명.webm" type="video/webm"><source src="에셋/공통/오류제보/도마뱀-비명.mp4" type="video/mp4"></video><video id="rptV1" muted playsinline preload="auto"><source src="에셋/공통/오류제보/고양이-노트북.webm" type="video/webm"><source src="에셋/공통/오류제보/고양이-노트북.mp4" type="video/mp4"></video></div><div id="rptErr">오류 발생!!!</div><div id="rptStat"></div><div id="rptNote">일단 부장에게 알려주세요. 개발자에게 신고가 들어오면 아마 고쳐질겁니다. (화면을 누르면 닫혀요)</div></div>
         <div id="notice"><h5>공 문</h5><div class="no">벨 테러 방지 협의회 제2026-12호</div><hr><p>수신: 벨을 누르신 귀하</p><p>과도한 벨 사용이 감지되어 벨 사용을 <b>10초간</b> 제한합니다.</p><small>※ 협조 안 해도 됨</small><div class="left"></div><div class="seal">벨테러<br>방지<br>협의회</div><button id="noticeOk">확인</button></div></div>
       <div id="siren"><h2>부원 호출 중!</h2><div id="catBox"><img id="catImg"><img id="catPet"><div id="myaa">먀아악!</div></div><p id="sirenTip">고양이를 쓰다듬으면 멈춰요</p><small id="sndNote">사운드가 없는 경우 다른걸로 대체된점 양해를 구합니다..</small></div>
-      <div class="pane" id="setView"><img id="setImg"><div id="setClock"></div></div>
+      <div class="pane" id="setView"><img id="setImg"><div id="setClock"></div><div id="setInfo"><h2>휴대폰 정보</h2></div></div>
       <div id="winNav"><span data-a="recent" style="left:664px"><svg width="32" height="32"><rect x="0" y="0" width="32" height="32" rx="4" fill="none" stroke="currentColor" stroke-width="5"/></svg></span><span data-a="home" style="left:960px"><svg width="34" height="34"><circle cx="17" cy="17" r="17" fill="none" stroke="currentColor" stroke-width="5"/></svg></span><span data-a="back" style="left:1256px"><svg width="17" height="34"><path d="M17 0L0 17L17 34" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
       <img id="meme">
       <div id="winToast"></div>
@@ -672,7 +680,7 @@ function openApp(k){const nm=paintWin(),app=$('app'),w=$('win');
   if(k==='memo')memoOpen();
   if(k==='code')clubOpen(nm);
   if(k==='question')orderOpen();
-  if(k==='settings'){$('setImg').src='에셋/'+nm+'/설정.svg';$('setClock').style.color=SET_TITLE[nm]||'#993163';w.style.setProperty('--nav',SET_TITLE[nm]||'#993163');}
+  if(k==='settings'){setInfo(false);const si=SET_INFO[nm]||SET_INFO['기본'];['sCard','sLab','sVal','sTitle'].forEach((v,i)=>w.style.setProperty('--'+v,si[i]));w.style.setProperty('--sLine',si[1]+'55');$('setImg').src='에셋/'+nm+'/설정.svg';$('setClock').style.color=SET_TITLE[nm]||'#993163';w.style.setProperty('--nav',SET_TITLE[nm]||'#993163');}
   tickWin();app.classList.add('on');}
 $('qa').addEventListener('pointerdown',e=>{e.stopPropagation();poke();});
 // 질문·코멘트 목록: 손가락·마우스로 끌어서 스크롤 + 마우스 휠 (전자칠판이 터치를 마우스로 보내도 되게)
@@ -727,6 +735,7 @@ for(const el of document.querySelectorAll?document.querySelectorAll('#win [data-
   if(a==='recent'){ // 최근 앱 버튼은 예쁘라고 둔 장식: 누르면 "디자인용" 안내가 잠깐 뜸
     el.animate?el.animate([{transform:'scale(1)'},{transform:'scale(.9)'},{transform:'scale(1)'}],{duration:220}):0;toast('이 버튼은 디자인용이에요');return;}
   // 뒤로가기: 코드메이커스에서 넘어온 앱이면 코드메이커스로 돌아감
+  if(a==='back'&&$('win').classList.contains('set')&&$('setInfo').classList.contains('on')){setInfo(false);return;} // 구버전 목록이면 요약으로
   if(a==='back'&&appBack){const b=appBack;appBack=null;openApp(b);return;}
   closeApp();});
 // ===== 질문 주문 앱 (배민식) =====
@@ -892,7 +901,18 @@ $('joinBtn').addEventListener('pointerdown',e=>{e.stopPropagation();poke();const
 // ===== 설정 앱: 유피 시안 그림 위에 시계와 메뉴 누르기만 얹음 =====
 $('setBtn').addEventListener('pointerdown',e=>{e.stopPropagation();poke();if(locked)return;openApp('settings');});
 [['배경화면',368],['와이파이',487],['소리',605],['배터리',723],['휴대폰 정보',250]].forEach(([nm,cy])=>{const d=document.createElement('div');d.className='setRow';d.style.top=(cy-50)+'px';
-  d.addEventListener('pointerdown',e=>{e.stopPropagation();poke();if(nm!=='휴대폰 정보')toast('ㅎㅎ 개발 안 됐어요. 하기엔 너무 힘들었어요',2600);});$('setView').appendChild(d);});
+  d.addEventListener('pointerdown',e=>{e.stopPropagation();poke();if(nm==='휴대폰 정보'){setInfo(!$('setInfo').classList.contains('on'));return;}toast('ㅎㅎ 개발 안 됐어요. 하기엔 너무 힘들었어요',2600);});$('setView').appendChild(d);});
+// 휴대폰 정보: 구버전 목록 + 빌드 번호 7번 누르면 개발자 모드 → 개발자 앱
+const SET_INFO={"기본":["#FFFFFF","#C47B92","#5A2A3A","#993163"],"겨울":["#FFFFFF","#7A91C1","#2E3A63","#3B4A7A"],"밤":["#3D3763","#C1C1F7","#FFFCF0","#FFFCF0"],"청사과":["#FFFFFF","#5DA4A4","#2F4F2A","#3F6B2A"],"과수원":["#FFFDF6","#8A9A6A","#3A2A1A","#7A3B1E"],"도트":["#FFF7EE","#7A6FA0","#2D2A4A","#2D2A4A"]};
+var siTaps=0,devModeOn=false;
+function setInfo(on){$('setInfo').classList.toggle('on',on);if(!on)siTaps=0;}
+[['모델명','PLAYGROUND.exe'],['제조사','코드메이커스'],['디자인·기획','유피 및 외부의 노트'],['작업기간','2026.12.20 ~ 12.29'],['사과 OS 버전','1.0 (겨울 업데이트)'],['빌드 번호','2.4.0']].forEach(([a,b])=>{
+  const r=document.createElement('div');r.className='siRow'+(a==='빌드 번호'?' build':'');const l=document.createElement('b');l.textContent=a;const v=document.createElement('span');v.textContent=b;r.appendChild(l);r.appendChild(v);
+  if(a==='빌드 번호')r.addEventListener('pointerdown',e=>{e.stopPropagation();poke();
+    if(devModeOn){toast('이미 개발자 모드예요',1400);return;}
+    siTaps++;if(siTaps>=7){devModeOn=true;toast('개발자 모드가 켜졌어요!',1600);setTimeout(()=>{if($('win').classList.contains('set')){openApp('dev');appBack='settings';}},1300);}
+    else if(siTaps>=3)toast('개발자 모드를 켜려면 '+(7-siTaps)+'단계 남았어요',1100);});
+  $('setInfo').appendChild(r);});
 // ===== 방명록: 손글씨만. 지우개는 장식(누르면 안내), 진짜 지우기는 부원만 아는 숨은 버튼 =====
 // 숨은 지우기: 지우개를 3초 꾹 누르면 부원 지우개 모드
 var MEMO_KEY='playground-guestbook',memoCtx=null,memoPts=new Map(),memoSaveT=0;
