@@ -910,7 +910,7 @@ function setInfo(on){$('setInfo').classList.toggle('on',on);if(!on)siTaps=0;}
   const r=document.createElement('div');r.className='siRow'+(a==='빌드 번호'?' build':'');const l=document.createElement('b');l.textContent=a;const v=document.createElement('span');v.textContent=b;r.appendChild(l);r.appendChild(v);
   if(a==='빌드 번호')r.addEventListener('pointerdown',e=>{e.stopPropagation();poke();
     if(devModeOn){toast('이미 개발자 모드예요',1400);return;}
-    siTaps++;if(siTaps>=7){devModeOn=true;toast('개발자 모드가 켜졌어요!',1600);setTimeout(()=>{if($('win').classList.contains('set')){openApp('dev');appBack='settings';}},1300);}
+    siTaps++;if(siTaps>=7){devModeOn=true;toast('개발자 모드가 켜졌습니다! (아님)',2000);setTimeout(()=>{if($('win').classList.contains('set')){openApp('dev');appBack='settings';}},1300);}
     else if(siTaps>=3)toast('개발자 모드를 켜려면 '+(7-siTaps)+'단계 남았어요',1100);});
   $('setInfo').appendChild(r);});
 // ===== 방명록: 손글씨만. 지우개는 장식(누르면 안내), 진짜 지우기는 부원만 아는 숨은 버튼 =====
