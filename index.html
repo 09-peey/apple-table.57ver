@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no">
 <title>PLAYGROUND.exe</title>
 <meta property="og:title" content="PLAYGROUND.exe">
 <meta property="og:description" content="코드메이커스 부스 화면">
@@ -419,9 +419,14 @@ const CFG={
 const W=1920,H=1080,$=id=>document.getElementById(id),stage=$('stage'),layer=$('apples');
 let T=null,themeName=null,is3D=false;
 const FIT=Math.min(1,Math.max(.5,parseFloat(new URLSearchParams(location.search).get('fit'))||1));
-function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080)*FIT;
-  stage.style.transform=`translate(${(innerWidth-1920*s)/2}px,${(innerHeight-1080*s)/2}px) scale(${s})`;}
-addEventListener('resize',fit);fit();
+function fit(){const vv=window.visualViewport,de=document.documentElement;
+  const w=(vv&&vv.width)||de.clientWidth||innerWidth,h=(vv&&vv.height)||de.clientHeight||innerHeight;
+  const ox=vv?(vv.pageLeft||0):0,oy=vv?(vv.pageTop||0):0;
+  const s=Math.min(w/1920,h/1080)*FIT;
+  stage.style.transform=`translate(${ox+(w-1920*s)/2}px,${oy+(h-1080*s)/2}px) scale(${s})`;}
+addEventListener('resize',fit);addEventListener('orientationchange',fit);
+if(window.visualViewport){visualViewport.addEventListener('resize',fit);visualViewport.addEventListener('scroll',fit);}
+setInterval(fit,1000);fit();
 function box(el,b){el.style.left=b[0]+'px';el.style.top=b[1]+'px';el.style.width=b[2]+'px';el.style.height=b[3]+'px';}
 function paintText(el,b,c,f){box(el,b);el.style.fontFamily=f[0];el.style.fontWeight=f[1];el.style.fontSize=f[2]+'px';el.style.fontStretch=f[3]||'';el.style.overflow='visible';
   el.style.color=c;el.style.background='';el.style.webkitBackgroundClip='';el.style.webkitTextFillColor='';
