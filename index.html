@@ -418,7 +418,8 @@ const CFG={
 };
 const W=1920,H=1080,$=id=>document.getElementById(id),stage=$('stage'),layer=$('apples');
 let T=null,themeName=null,is3D=false;
-function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);
+const FIT=Math.min(1,Math.max(.5,parseFloat(new URLSearchParams(location.search).get('fit'))||1));
+function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080)*FIT;
   stage.style.transform=`translate(${(innerWidth-1920*s)/2}px,${(innerHeight-1080*s)/2}px) scale(${s})`;}
 addEventListener('resize',fit);fit();
 function box(el,b){el.style.left=b[0]+'px';el.style.top=b[1]+'px';el.style.width=b[2]+'px';el.style.height=b[3]+'px';}
