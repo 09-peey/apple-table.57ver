@@ -949,7 +949,7 @@ function relock(){locked=true;closeApp();document.body.classList.remove('open');
   setTimeout(()=>{for(const el of fadeEls)el.style.transition='';},400);}
 $('lockBtn').addEventListener('pointerdown',e=>{e.stopPropagation();if(!locked)relock();});
 // ===== 잠금화면 알림: 앱 홍보 알림이 무작위로 하나씩, 한 바퀴 돌 때까지 같은 앱은 안 옴 =====
-const NOTI={game:'부원들이 직접 만든 게임 셋들이 기다리고 있어요! 간식도주는데! 한 판만 해 보세요!',piano:'점토를 톡톡 건드리면 소리가 나는 피아노. 당신을 기다려요!',balloon:'RC카로 풍선을 터트려 보세요. 펑! 소리 보장.(으악)',memo:'다녀간 흔적, 방명록에 한 줄 남겨 주세요. 그림도 가능!',question:'궁금한 게 생기면 주문하세요. 부원이 배달됩니다.',code:'코드메이커스 아세요?',dev:'개발자가 할 말이 있대요. 감독판 코멘터리 같은 거예요.'};
+const NOTI={game:'부원들이 직접 만든 게임 셋들이 기다리고 있어요! 간식도주는데! 한 판만 해 보세요!',piano:'점토를 톡톡 건드리면 소리가 나는 피아노. 당신을 기다려요!',balloon:'RC카로 풍선을 터트려 보세요. 펑! 소리 보장.(으악)',memo:'다녀간 흔적, 방명록에 한 줄 남겨 주세요. 그림도 가능!',question:'궁금한 게 생기면 주문하세요. 부원이 배달됩니다.',code:'코드메이커스 아세요?',dev:'개발자가 할 말이 있대요.'};
 let notiPile=false,notiBag=[],notiLast=null,notiTimer=null,notiMax=3,notiBg='rgba(255,255,255,.82)';
 function nextNotiKey(){if(!notiBag.length){notiBag=Object.keys(NOTI).sort(()=>Math.random()-.5);if(notiBag[0]===notiLast)notiBag.push(notiBag.shift());}return notiBag.shift();}
 function dropNoti(el){if(!el||el.dataset.gone)return;el.dataset.gone=1;el.classList.remove('on');el.style.transform='';el.style.opacity='';setTimeout(()=>el.remove(),400);layoutPile();}
